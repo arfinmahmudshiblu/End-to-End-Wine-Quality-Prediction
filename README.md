@@ -30,7 +30,7 @@ pip install -r requirements.txt
 # Export the environment variable
 
 ```bash
-export MONGODB_URL="mongodb+srv://arfin123:arfin123@cluster2.dopiv4y.mongodb.net/?appName=Cluster2"
+export MONGODB_URL="your-mongodb-connection-string"
 ```
 
 # First Work Flow(Data Ingestion)
