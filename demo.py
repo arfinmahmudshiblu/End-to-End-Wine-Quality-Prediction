@@ -1,9 +1,13 @@
 import glob
 import os
 
+from wine_quality_prediction.components.data_transformation import DataTransformation
 from wine_quality_prediction.components.data_validation import DataValidation
 from wine_quality_prediction.entity.artifact_entity import DataIngestionArtifact
-from wine_quality_prediction.entity.config_entity import DataValidationConfig
+from wine_quality_prediction.entity.config_entity import (
+    DataTransformationConfig,
+    DataValidationConfig,
+)
 
 ingested_dirs = sorted(
     glob.glob(os.path.join("artifact", "*", "data_ingestion", "ingested")),
@@ -33,6 +37,13 @@ data_validation = DataValidation(
     data_ingestion_artifact=data_ingestion_artifact,
     data_validation_config=DataValidationConfig(),
 )
-
 data_validation_artifact = data_validation.initiate_data_validation()
 print("Data Validation Artifact:", data_validation_artifact)
+
+data_transformation = DataTransformation(
+    data_ingestion_artifact=data_ingestion_artifact,
+    data_transformation_config=DataTransformationConfig(),
+    data_validation_artifact=data_validation_artifact,
+)
+data_transformation_artifact = data_transformation.initiate_data_transformation()
+print("Data Transformation Artifact:", data_transformation_artifact)
