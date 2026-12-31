@@ -57,38 +57,94 @@ def health():
     return {"status": "ok"}
 
 
+STYLE = """
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #2b0a1e 0%, #5c1031 55%, #7b1e3f 100%);
+    min-height: 100vh; padding: 40px 16px; color: #2b0a1e;
+  }
+  .card {
+    max-width: 760px; margin: 0 auto; background: #fffaf5;
+    border-radius: 20px; padding: 36px 40px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  h1 { font-size: 30px; text-align: center; color: #5c1031; }
+  .sub { text-align: center; color: #8a6d7b; margin: 8px 0 28px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; }
+  label { display: block; font-size: 13px; font-weight: 600;
+          color: #5c1031; margin-bottom: 6px; letter-spacing: .3px; }
+  input[type=number] {
+    width: 100%; padding: 11px 13px; font-size: 15px;
+    border: 1.5px solid #e3cdd6; border-radius: 10px; background: #fff;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  input[type=number]:focus {
+    border-color: #a4133c; box-shadow: 0 0 0 3px rgba(164,19,60,.15);
+  }
+  button {
+    display: block; width: 100%; margin-top: 28px; padding: 15px;
+    font-size: 17px; font-weight: 700; color: #fff; border: none;
+    border-radius: 12px; cursor: pointer;
+    background: linear-gradient(90deg, #a4133c, #5c1031);
+    transition: transform .15s, box-shadow .15s;
+  }
+  button:hover { transform: translateY(-2px);
+                 box-shadow: 0 10px 24px rgba(92,16,49,.4); }
+  .result { text-align: center; padding: 20px 0 8px; }
+  .score {
+    display: inline-block; font-size: 72px; font-weight: 800;
+    color: #a4133c; line-height: 1.1;
+  }
+  .again {
+    display: inline-block; margin-top: 24px; padding: 12px 30px;
+    background: #5c1031; color: #fff; text-decoration: none;
+    border-radius: 10px; font-weight: 600;
+  }
+  .foot { text-align: center; color: #b08a9a; font-size: 13px; margin-top: 26px; }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; }
+                              .card { padding: 28px 22px; } }
+</style>
+"""
+
+FIELDS = [
+    ("fixed_acidity", "Fixed Acidity", "7.4"),
+    ("volatile_acidity", "Volatile Acidity", "0.70"),
+    ("citric_acid", "Citric Acid", "0.00"),
+    ("residual_sugar", "Residual Sugar", "1.9"),
+    ("chlorides", "Chlorides", "0.076"),
+    ("free_sulfur_dioxide", "Free Sulfur Dioxide", "11"),
+    ("total_sulfur_dioxide", "Total Sulfur Dioxide", "34"),
+    ("density", "Density", "0.9978"),
+    ("pH", "pH", "3.51"),
+    ("sulphates", "Sulphates", "0.56"),
+    ("alcohol", "Alcohol (%)", "9.4"),
+]
+
+
 @app.get("/", response_class=HTMLResponse)
 def home():
-    return """
+    inputs = "".join(
+        f'<div><label>{label}</label>'
+        f'<input type="number" step="any" name="{name}" '
+        f'placeholder="e.g. {example}" required></div>'
+        for name, label, example in FIELDS
+    )
+    return f"""
     <html>
-      <head><title>Wine Quality Prediction</title></head>
+      <head><title>Wine Quality Prediction</title>{STYLE}</head>
       <body>
-        <h2>Wine Quality Prediction</h2>
-        <form action="/predict" method="post">
-          <label>Fixed acidity</label><br>
-          <input type="number" step="any" name="fixed_acidity" required><br><br>
-          <label>Volatile acidity</label><br>
-          <input type="number" step="any" name="volatile_acidity" required><br><br>
-          <label>Citric acid</label><br>
-          <input type="number" step="any" name="citric_acid" required><br><br>
-          <label>Residual sugar</label><br>
-          <input type="number" step="any" name="residual_sugar" required><br><br>
-          <label>Chlorides</label><br>
-          <input type="number" step="any" name="chlorides" required><br><br>
-          <label>Free sulfur dioxide</label><br>
-          <input type="number" step="any" name="free_sulfur_dioxide" required><br><br>
-          <label>Total sulfur dioxide</label><br>
-          <input type="number" step="any" name="total_sulfur_dioxide" required><br><br>
-          <label>Density</label><br>
-          <input type="number" step="any" name="density" required><br><br>
-          <label>pH</label><br>
-          <input type="number" step="any" name="pH" required><br><br>
-          <label>Sulphates</label><br>
-          <input type="number" step="any" name="sulphates" required><br><br>
-          <label>Alcohol</label><br>
-          <input type="number" step="any" name="alcohol" required><br><br>
-          <input type="submit" value="Predict Quality">
-        </form>
+        <div class="card">
+          <h1>🍷 Wine Quality Prediction</h1>
+          <p class="sub">Enter the wine's chemical properties and the
+          model will predict its quality score.</p>
+          <form action="/predict" method="post">
+            <div class="grid">{inputs}</div>
+            <button type="submit">Predict Quality</button>
+          </form>
+          <p class="foot">FastAPI · Machine Learning · End-to-End Pipeline</p>
+        </div>
       </body>
     </html>
     """
@@ -124,9 +180,17 @@ def predict_form(
     quality = run_prediction(data)
     return f"""
     <html>
+      <head><title>Prediction Result</title>{STYLE}</head>
       <body>
-        <h2>Predicted Wine Quality: {quality}</h2>
-        <a href="/">Predict again</a>
+        <div class="card">
+          <h1>🍷 Predicted Wine Quality</h1>
+          <div class="result">
+            <div class="score">{quality}</div>
+            <p class="sub">out of 10</p>
+            <a class="again" href="/">Predict Again</a>
+          </div>
+          <p class="foot">FastAPI · Machine Learning · End-to-End Pipeline</p>
+        </div>
       </body>
     </html>
     """
