@@ -4,12 +4,14 @@ import os
 from wine_quality_prediction.components.data_transformation import DataTransformation
 from wine_quality_prediction.components.data_validation import DataValidation
 from wine_quality_prediction.components.model_evaluation import ModelEvaluation
+from wine_quality_prediction.components.model_pusher import ModelPusher
 from wine_quality_prediction.components.model_trainer import ModelTrainer
 from wine_quality_prediction.entity.artifact_entity import DataIngestionArtifact
 from wine_quality_prediction.entity.config_entity import (
     DataTransformationConfig,
     DataValidationConfig,
     ModelEvaluationConfig,
+    ModelPusherConfig,
     ModelTrainerConfig,
 )
 
@@ -66,3 +68,13 @@ model_evaluation = ModelEvaluation(
 )
 model_evaluation_artifact = model_evaluation.initiate_model_evaluation()
 print("Model Evaluation Artifact:", model_evaluation_artifact)
+
+if model_evaluation_artifact.is_model_accepted:
+    model_pusher = ModelPusher(
+        model_evaluation_artifact=model_evaluation_artifact,
+        model_pusher_config=ModelPusherConfig(),
+    )
+    model_pusher_artifact = model_pusher.initiate_model_pusher()
+    print("Model Pusher Artifact:", model_pusher_artifact)
+else:
+    print("Model not accepted. Skipping model pusher.")

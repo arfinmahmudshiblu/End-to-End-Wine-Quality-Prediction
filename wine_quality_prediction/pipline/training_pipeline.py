@@ -6,12 +6,14 @@ from wine_quality_prediction.components.data_validation import DataValidation
 from wine_quality_prediction.components.data_transformation import DataTransformation
 from wine_quality_prediction.components.model_trainer import ModelTrainer
 from wine_quality_prediction.components.model_evaluation import ModelEvaluation
+from wine_quality_prediction.components.model_pusher import ModelPusher
 from wine_quality_prediction.entity.config_entity import (
     DataIngestionConfig,
     DataValidationConfig,
     DataTransformationConfig,
     ModelTrainerConfig,
     ModelEvaluationConfig,
+    ModelPusherConfig,
 )
 from wine_quality_prediction.entity.artifact_entity import (
     DataIngestionArtifact,
@@ -19,6 +21,7 @@ from wine_quality_prediction.entity.artifact_entity import (
     DataTransformationArtifact,
     ModelTrainerArtifact,
     ModelEvaluationArtifact,
+    ModelPusherArtifact,
 )
 
 
@@ -29,6 +32,7 @@ class TrainingPipeline:
         self.data_transformation_config = DataTransformationConfig()
         self.model_trainer_config = ModelTrainerConfig()
         self.model_evaluation_config = ModelEvaluationConfig()
+        self.model_pusher_config = ModelPusherConfig()
 
     def start_data_ingestion(self) -> DataIngestionArtifact:
         """
@@ -123,6 +127,24 @@ class TrainingPipeline:
         except Exception as e:
             raise WineQualityPredictionException(e, sys) from e
 
+    def start_model_pusher(
+        self, model_evaluation_artifact: ModelEvaluationArtifact
+    ) -> ModelPusherArtifact:
+        """
+        This method of TrainingPipeline class is responsible for starting model pusher component
+        """
+        try:
+            logging.info("Entered the start_model_pusher method of TrainingPipeline class")
+            model_pusher = ModelPusher(
+                model_evaluation_artifact=model_evaluation_artifact,
+                model_pusher_config=self.model_pusher_config,
+            )
+            model_pusher_artifact = model_pusher.initiate_model_pusher()
+            logging.info("Exited the start_model_pusher method of TrainingPipeline class")
+            return model_pusher_artifact
+        except Exception as e:
+            raise WineQualityPredictionException(e, sys) from e
+
     def run_pipeline(self) -> None:
         """
         This method of TrainingPipeline class is responsible for running complete pipeline
@@ -143,6 +165,13 @@ class TrainingPipeline:
                 data_ingestion_artifact=data_ingestion_artifact,
                 model_trainer_artifact=model_trainer_artifact,
             )
-            logging.info(f"Model evaluation completed: {model_evaluation_artifact}")
+            if not model_evaluation_artifact.is_model_accepted:
+                logging.info("Model not accepted. Skipping model pusher.")
+                return None
+
+            model_pusher_artifact = self.start_model_pusher(
+                model_evaluation_artifact=model_evaluation_artifact
+            )
+            logging.info(f"Model pusher completed: {model_pusher_artifact}")
         except Exception as e:
             raise WineQualityPredictionException(e, sys) from e

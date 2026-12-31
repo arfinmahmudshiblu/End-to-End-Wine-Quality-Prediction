@@ -42,3 +42,9 @@ class ModelEvaluationArtifact:
     changed_accuracy: float
     best_model_path: str
     trained_model_path: str
+
+
+@dataclass
+class ModelPusherArtifact:
+    best_model_path: str
+    trained_model_path: str

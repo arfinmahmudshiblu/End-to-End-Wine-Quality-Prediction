@@ -68,3 +68,8 @@ class ModelEvaluationConfig:
     changed_threshold_score: float = MODEL_EVALUATION_CHANGED_THRESHOLD_SCORE
     best_model_path: str = os.path.join(BEST_MODEL_DIR_NAME, MODEL_FILE_NAME)
 
+
+@dataclass
+class ModelPusherConfig:
+    best_model_path: str = os.path.join(BEST_MODEL_DIR_NAME, MODEL_FILE_NAME)
+
