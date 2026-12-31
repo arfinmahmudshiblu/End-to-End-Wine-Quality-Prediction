@@ -5,8 +5,9 @@ modular machine-learning pipeline: data ingestion from MongoDB, validation,
 transformation, model training, evaluation and model pushing, served
 through a **FastAPI** web app and deployed live on **Render** with Docker.
 
-**Live demo:** deployed on Render (free tier — the first load may take
-about a minute while the service wakes up).
+**Live demo:** https://end-to-end-wine-quality-prediction-sk9f.onrender.com
+(free tier — the first load may take about a minute while the service
+wakes up).
 
 **Tech stack:** Python · scikit-learn · MongoDB · FastAPI · Docker · Render
 
