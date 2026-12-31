@@ -1,3 +1,4 @@
+# FastAPI web app for wine quality prediction
 import os
 
 from fastapi import FastAPI, Form, HTTPException
