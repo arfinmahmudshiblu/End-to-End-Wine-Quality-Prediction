@@ -6,16 +6,14 @@ seaborn
 scipy
 scikit-learn
 lightgbm
-imblearn
+imbalanced-learn
 xgboost
 joblib
 pymongo==4.10.1
-from_root
-evidently==0.2.8
+certifi
 dill
 flask
 PyYAML
-neuro_mf
 from-root
 
 -e .
