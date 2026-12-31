@@ -1,3 +1,4 @@
+# Python dependencies for training and the FastAPI app
 pandas
 numpy
 matplotlib
