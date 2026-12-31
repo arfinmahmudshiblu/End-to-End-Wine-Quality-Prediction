@@ -3,10 +3,12 @@ import os
 
 from wine_quality_prediction.components.data_transformation import DataTransformation
 from wine_quality_prediction.components.data_validation import DataValidation
+from wine_quality_prediction.components.model_trainer import ModelTrainer
 from wine_quality_prediction.entity.artifact_entity import DataIngestionArtifact
 from wine_quality_prediction.entity.config_entity import (
     DataTransformationConfig,
     DataValidationConfig,
+    ModelTrainerConfig,
 )
 
 ingested_dirs = sorted(
@@ -47,3 +49,10 @@ data_transformation = DataTransformation(
 )
 data_transformation_artifact = data_transformation.initiate_data_transformation()
 print("Data Transformation Artifact:", data_transformation_artifact)
+
+model_trainer = ModelTrainer(
+    data_transformation_artifact=data_transformation_artifact,
+    model_trainer_config=ModelTrainerConfig(),
+)
+model_trainer_artifact = model_trainer.initiate_model_trainer()
+print("Model Trainer Artifact:", model_trainer_artifact)
