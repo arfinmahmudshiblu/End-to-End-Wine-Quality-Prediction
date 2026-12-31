@@ -15,5 +15,8 @@ dill
 flask
 PyYAML
 from-root
+fastapi
+uvicorn
+python-multipart
 
 -e .
