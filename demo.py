@@ -1,26 +1,38 @@
-# from wine_quality_prediction.logger import logging
+import glob
+import os
 
-# logging.info("Logging setup complete.")
+from wine_quality_prediction.components.data_validation import DataValidation
+from wine_quality_prediction.entity.artifact_entity import DataIngestionArtifact
+from wine_quality_prediction.entity.config_entity import DataValidationConfig
 
-# from wine_quality_prediction.logger import logging
-# from wine_quality_prediction.exception import WineQualityPredictionException   
-# import sys
+ingested_dirs = sorted(
+    glob.glob(os.path.join("artifact", "*", "data_ingestion", "ingested")),
+    key=os.path.getmtime,
+    reverse=True,
+)
 
-# try:
-#     r=3/0
-# except Exception as e:
-#     logging.info(e)
-#     raise WineQualityPredictionException(e, sys) 
+if not ingested_dirs:
+    raise FileNotFoundError(
+        "artifact/*/data_ingestion/ingested/ folder pawa jayni. "
+        "Age valid MONGODB_URL set kore data ingestion run koro."
+    )
 
-# import os
+latest_ingested_dir = ingested_dirs[0]
+train_file_path = os.path.join(latest_ingested_dir, "train.csv")
+test_file_path = os.path.join(latest_ingested_dir, "test.csv")
 
-# mongodburl=os.getenv("MONGODB_URL")
-# print(mongodburl)
+print(f"Using train file: {train_file_path}")
+print(f"Using test file:  {test_file_path}")
 
-from wine_quality_prediction.pipline.training_pipeline import TrainingPipeline
+data_ingestion_artifact = DataIngestionArtifact(
+    trained_file_path=train_file_path,
+    test_file_path=test_file_path,
+)
 
+data_validation = DataValidation(
+    data_ingestion_artifact=data_ingestion_artifact,
+    data_validation_config=DataValidationConfig(),
+)
 
-pipeline = TrainingPipeline()
-pipeline.run_pipeline()
-
-
+data_validation_artifact = data_validation.initiate_data_validation()
+print("Data Validation Artifact:", data_validation_artifact)
