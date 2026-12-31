@@ -1,3 +1,4 @@
+# Prediction pipeline: loads the trained model and predicts wine quality
 import os
 import sys
 
