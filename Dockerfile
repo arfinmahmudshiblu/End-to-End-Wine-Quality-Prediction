@@ -1,3 +1,4 @@
+# Docker image for the FastAPI wine quality app
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
