@@ -1,3 +1,4 @@
+# Project-wide constants for the wine quality pipeline
 import os
 from datetime import date
 
