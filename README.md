@@ -1,23 +1,23 @@
 # End-to-End Wine Quality Prediction
 
-Predicting wine quality from physicochemical properties, built as a modular
-machine-learning pipeline with data ingestion from MongoDB, model training
-and a Flask web app. This project follows a production-style structure:
-configuration, entities, components and pipelines are kept in separate files
-so each stage can be developed and tested on its own.
+🍷 Predicting wine quality from physicochemical properties, built as a
+modular machine-learning pipeline: data ingestion from MongoDB, validation,
+transformation, model training, evaluation and model pushing, served
+through a **FastAPI** web app and deployed live on **Render** with Docker.
 
-**Status:** work in progress. The pipeline structure and data ingestion stage
-are in place; training results and deployment will be added after the full
-local run is verified.
+**Live demo:** deployed on Render (free tier — the first load may take
+about a minute while the service wakes up).
 
-**Tech stack:** Python · scikit-learn · MongoDB · Flask · Docker
+**Tech stack:** Python · scikit-learn · MongoDB · FastAPI · Docker · Render
 
 ## Objective
 
 - Predict wine quality from measurable chemical properties of the wine.
 - Practise an end-to-end, modular ML workflow: data ingestion, validation,
-  transformation, model training and prediction as separate components.
-- Serve predictions through a Flask app (deployment planned).
+  transformation, model training, evaluation and prediction as separate
+  components.
+- Serve predictions through a FastAPI web app, packaged with Docker and
+  deployed on Render.
 
 ## Dataset
 
@@ -27,11 +27,44 @@ local run is verified.
 - Data is loaded from MongoDB during the ingestion stage; the connection
   string is read from an environment variable, never hard-coded.
 
+## Pipeline
+
+1. **Data ingestion** — load data from MongoDB, split train/test.
+2. **Data validation** — check columns against `config/schema.yaml`.
+3. **Data transformation** — preprocessing for the 11 numeric features.
+4. **Model training** — GridSearchCV over RandomForest and ExtraTrees
+   classifiers (`config/model.yaml`).
+5. **Model evaluation** — compare against the previously accepted model.
+6. **Model pusher** — copy the accepted model to `best_model/model.pkl`,
+   which the prediction pipeline loads.
+
+## Web App (FastAPI)
+
+- `/` — prediction form (11 chemical properties)
+- `/predict` — form result page with the predicted quality score
+- `/api/predict` — JSON API
+- `/docs` — interactive API documentation (built into FastAPI)
+- `/health` — health check
+
+Run locally after installing requirements:
+
+```
+uvicorn app:app --reload
+```
+
+Then open `http://127.0.0.1:8000`.
+
+## Deployment
+
+The app is packaged with the included `Dockerfile` (Python 3.11 slim,
+dependencies from `requirements.txt`, model copied in with the code) and
+deployed as a free Docker Web Service on Render.
+
 ## Tools and Technologies
 
 - Python, Pandas, NumPy, scikit-learn
 - MongoDB for data storage and ingestion
-- Flask for the web app, Docker for packaging
+- FastAPI + Uvicorn for the web app, Docker for packaging, Render for hosting
 
 ## References
 
@@ -40,7 +73,7 @@ local run is verified.
 - Wine Quality dataset, UCI Machine Learning Repository:
   https://archive.ics.uci.edu/dataset/186/wine+quality
 - scikit-learn documentation: https://scikit-learn.org/stable/
-- Flask documentation: https://flask.palletsprojects.com/
+- FastAPI documentation: https://fastapi.tiangolo.com/
 
 # Workflow
 
