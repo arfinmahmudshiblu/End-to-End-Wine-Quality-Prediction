@@ -5,17 +5,20 @@ from wine_quality_prediction.components.data_ingestion import DataIngestion
 from wine_quality_prediction.components.data_validation import DataValidation
 from wine_quality_prediction.components.data_transformation import DataTransformation
 from wine_quality_prediction.components.model_trainer import ModelTrainer
+from wine_quality_prediction.components.model_evaluation import ModelEvaluation
 from wine_quality_prediction.entity.config_entity import (
     DataIngestionConfig,
     DataValidationConfig,
     DataTransformationConfig,
     ModelTrainerConfig,
+    ModelEvaluationConfig,
 )
 from wine_quality_prediction.entity.artifact_entity import (
     DataIngestionArtifact,
     DataValidationArtifact,
     DataTransformationArtifact,
     ModelTrainerArtifact,
+    ModelEvaluationArtifact,
 )
 
 
@@ -25,6 +28,7 @@ class TrainingPipeline:
         self.data_validation_config = DataValidationConfig()
         self.data_transformation_config = DataTransformationConfig()
         self.model_trainer_config = ModelTrainerConfig()
+        self.model_evaluation_config = ModelEvaluationConfig()
 
     def start_data_ingestion(self) -> DataIngestionArtifact:
         """
@@ -98,6 +102,27 @@ class TrainingPipeline:
         except Exception as e:
             raise WineQualityPredictionException(e, sys) from e
 
+    def start_model_evaluation(
+        self,
+        data_ingestion_artifact: DataIngestionArtifact,
+        model_trainer_artifact: ModelTrainerArtifact,
+    ) -> ModelEvaluationArtifact:
+        """
+        This method of TrainingPipeline class is responsible for starting model evaluation component
+        """
+        try:
+            logging.info("Entered the start_model_evaluation method of TrainingPipeline class")
+            model_evaluation = ModelEvaluation(
+                model_eval_config=self.model_evaluation_config,
+                data_ingestion_artifact=data_ingestion_artifact,
+                model_trainer_artifact=model_trainer_artifact,
+            )
+            model_evaluation_artifact = model_evaluation.initiate_model_evaluation()
+            logging.info("Exited the start_model_evaluation method of TrainingPipeline class")
+            return model_evaluation_artifact
+        except Exception as e:
+            raise WineQualityPredictionException(e, sys) from e
+
     def run_pipeline(self) -> None:
         """
         This method of TrainingPipeline class is responsible for running complete pipeline
@@ -114,6 +139,10 @@ class TrainingPipeline:
             model_trainer_artifact = self.start_model_trainer(
                 data_transformation_artifact=data_transformation_artifact
             )
-            logging.info(f"Model training completed: {model_trainer_artifact}")
+            model_evaluation_artifact = self.start_model_evaluation(
+                data_ingestion_artifact=data_ingestion_artifact,
+                model_trainer_artifact=model_trainer_artifact,
+            )
+            logging.info(f"Model evaluation completed: {model_evaluation_artifact}")
         except Exception as e:
             raise WineQualityPredictionException(e, sys) from e
